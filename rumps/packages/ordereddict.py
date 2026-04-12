@@ -81,48 +81,24 @@ class OrderedDict(dict):
 
     def clear(self):
         'od.clear() -> None.  Remove all items from od.'
-        try:
-            for node in self.__map.values():
-                del node[:]
-            root = self.__root
-            root[:] = [root, root, None]
-            self.__map.clear()
-        except AttributeError:
-            pass
-        dict.clear(self)
+        pass
 
     def popitem(self, last=True):
         '''od.popitem() -> (k, v), return and remove a (key, value) pair.
         Pairs are returned in LIFO order if last is true or FIFO order if false.
 
         '''
-        if not self:
-            raise KeyError('dictionary is empty')
-        root = self.__root
-        if last:
-            link = root[0]
-            link_prev = link[0]
-            link_prev[1] = root
-            root[0] = link_prev
-        else:
-            link = root[1]
-            link_next = link[1]
-            root[1] = link_next
-            link_next[0] = root
-        key = link[2]
-        del self.__map[key]
-        value = dict.pop(self, key)
-        return key, value
+        pass
 
     # -- the following methods do not depend on the internal structure --
 
     def keys(self):
         'od.keys() -> list of keys in od'
-        return list(self)
+        pass
 
     def values(self):
         'od.values() -> list of values in od'
-        return [self[key] for key in self]
+        pass
 
     def items(self):
         'od.items() -> list of (key, value) pairs in od'
@@ -130,12 +106,11 @@ class OrderedDict(dict):
 
     def iterkeys(self):
         'od.iterkeys() -> an iterator over the keys in od'
-        return iter(self)
+        pass
 
     def itervalues(self):
         'od.itervalues -> an iterator over the values in od'
-        for k in self:
-            yield self[k]
+        pass
 
     def iteritems(self):
         'od.iteritems -> an iterator over the (key, value) items in od'
@@ -151,27 +126,7 @@ class OrderedDict(dict):
         In either case, this is followed by:     for k, v in F.items(): od[k] = v
 
         '''
-        if len(args) > 2:
-            raise TypeError('update() takes at most 2 positional '
-                            'arguments (%d given)' % (len(args),))
-        elif not args:
-            raise TypeError('update() takes at least 1 argument (0 given)')
-        self = args[0]
-        # Make progressively weaker assumptions about "other"
-        other = ()
-        if len(args) == 2:
-            other = args[1]
-        if isinstance(other, dict):
-            for key in other:
-                self[key] = other[key]
-        elif hasattr(other, 'keys'):
-            for key in other.keys():
-                self[key] = other[key]
-        else:
-            for key, value in other:
-                self[key] = value
-        for key, value in kwds.items():
-            self[key] = value
+        pass
 
     __update = update  # let subclasses override update without breaking __init__
 
@@ -182,20 +137,11 @@ class OrderedDict(dict):
         If key is not found, d is returned if given, otherwise KeyError is raised.
 
         '''
-        if key in self:
-            result = self[key]
-            del self[key]
-            return result
-        if default is self.__marker:
-            raise KeyError(key)
-        return default
+        pass
 
     def setdefault(self, key, default=None):
         'od.setdefault(k[,d]) -> od.get(k,d), also set od[k]=d if k not in od'
-        if key in self:
-            return self[key]
-        self[key] = default
-        return default
+        pass
 
     def __repr__(self, _repr_running={}):
         'od.__repr__() <==> repr(od)'
@@ -222,7 +168,7 @@ class OrderedDict(dict):
 
     def copy(self):
         'od.copy() -> a shallow copy of od'
-        return self.__class__(self)
+        pass
 
     @classmethod
     def fromkeys(cls, iterable, value=None):
@@ -230,10 +176,7 @@ class OrderedDict(dict):
         and values equal to v (which defaults to None).
 
         '''
-        d = cls()
-        for key in iterable:
-            d[key] = value
-        return d
+        pass
 
     def __eq__(self, other):
         '''od.__eq__(y) <==> od==y.  Comparison to another OD is order-sensitive
@@ -251,12 +194,12 @@ class OrderedDict(dict):
 
     def viewkeys(self):
         "od.viewkeys() -> a set-like object providing a view on od's keys"
-        return KeysView(self)
+        pass
 
     def viewvalues(self):
         "od.viewvalues() -> an object providing a view on od's values"
-        return ValuesView(self)
+        pass
 
     def viewitems(self):
         "od.viewitems() -> a set-like object providing a view on od's items"
-        return ItemsView(self)
+        pass

@@ -37,7 +37,7 @@ def debug_mode(choice):
     global _log
     if choice:
         def _log(*args):
-            NSLog(' '.join(map(str, args)))
+            pass
     else:
         def _log(*_):
             pass
@@ -68,67 +68,27 @@ def alert(title=None, message='', ok=None, cancel=None, other=None, icon_path=No
     :param icon_path: a path to an image. If ``None``, the applications icon is used.
     :return: a number representing the button pressed. The "ok" button is ``1`` and "cancel" is ``0``.
     """
-    message = text_type(message)
-    message = message.replace('%', '%%')
-    if title is not None:
-        title = text_type(title)
-    _internal.require_string_or_none(ok)
-    if not isinstance(cancel, string_types):
-        cancel = 'Cancel' if cancel else None
-    alert = NSAlert.alertWithMessageText_defaultButton_alternateButton_otherButton_informativeTextWithFormat_(
-        title, ok, cancel, other, message)
-    if NSUserDefaults.standardUserDefaults().stringForKey_('AppleInterfaceStyle') == 'Dark':
-        alert.window().setAppearance_(AppKit.NSAppearance.appearanceNamed_('NSAppearanceNameVibrantDark'))
-    alert.setAlertStyle_(0)  # informational style
-    if icon_path is not None:
-        icon = _nsimage_from_file(icon_path)
-        alert.setIcon_(icon)
-    _log('alert opened with message: {0}, title: {1}'.format(repr(message), repr(title)))
-    return alert.runModal()
+    pass
 
 
 def application_support(name):
     """Return the application support folder path for the given `name`, creating it if it doesn't exist."""
-    app_support_path = os.path.join(NSSearchPathForDirectoriesInDomains(14, 1, 1).objectAtIndex_(0), name)
-    if not os.path.isdir(app_support_path):
-        os.mkdir(app_support_path)
-    return app_support_path
+    pass
 
 
 def timers():
     """Return a list of all :class:`rumps.Timer` objects. These can be active or inactive."""
-    return list(_TIMERS)
+    pass
 
 
 def quit_application(sender=None):
     """Quit the application. Some menu item should call this function so that the application can exit gracefully."""
-    nsapplication = NSApplication.sharedApplication()
-    _log('closing application')
-    nsapplication.terminate_(sender)
+    pass
 
 
 def _nsimage_from_file(filename, dimensions=None, template=None):
     """Take a path to an image file and return an NSImage object."""
-    try:
-        _log('attempting to open image at {0}'.format(filename))
-        with open(filename):
-            pass
-    except IOError:  # literal file path didn't work -- try to locate image based on main script path
-        try:
-            from __main__ import __file__ as main_script_path
-            main_script_path = os.path.dirname(main_script_path)
-            filename = os.path.join(main_script_path, filename)
-        except ImportError:
-            pass
-        _log('attempting (again) to open image at {0}'.format(filename))
-        with open(filename):  # file doesn't exist
-            pass              # otherwise silently errors in NSImage which isn't helpful for debugging
-    image = NSImage.alloc().initByReferencingFile_(filename)
-    image.setScalesWhenResized_(True)
-    image.setSize_((20, 20) if dimensions is None else dimensions)
-    if not template is None:
-        image.setTemplate_(template)
-    return image
+    pass
 
 
 # Decorators and helper function serving to register functions for dealing with interaction and events
@@ -146,11 +106,7 @@ def timer(interval):
 
     :param interval: a number representing the time in seconds before the decorated function should be called.
     """
-    def decorator(f):
-        timers = timer.__dict__.setdefault('*timers', [])
-        timers.append(Timer(f, interval))
-        return f
-    return decorator
+    pass
 
 
 def clicked(*args, **options):
@@ -173,26 +129,7 @@ def clicked(*args, **options):
                  application.
     :param key: a string representing the key shortcut as an alternative means of clicking the menu item.
     """
-    def decorator(f):
-
-        def register_click(self):
-            menuitem = self._menu  # self not defined yet but will be later in 'run' method
-            if menuitem is None:
-                raise ValueError('no menu created')
-            for arg in args:
-                try:
-                    menuitem = menuitem[arg]
-                except KeyError:
-                    menuitem.add(arg)
-                    menuitem = menuitem[arg]
-            menuitem.set_callback(f, options.get('key'))
-
-        # delay registering the button until we have a current instance to be able to traverse the menu
-        buttons = clicked.__dict__.setdefault('*buttons', [])
-        buttons.append(register_click)
-
-        return f
-    return decorator
+    pass
 
 
 def slider(*args, **options):
@@ -207,34 +144,7 @@ def slider(*args, **options):
     :param args: a series of strings representing the path to a :class:`rumps.SliderMenuItem` in the main menu of the
                  application.
     """
-    def decorator(f):
-
-        def register_click(self):
-
-            # self not defined yet but will be later in 'run' method
-            menuitem = self._menu
-            if menuitem is None:
-                raise ValueError('no menu created')
-
-            # create here in case of error so we don't create the path
-            slider_menu_item = SliderMenuItem(**options)
-            slider_menu_item.set_callback(f)
-
-            for arg in args:
-                try:
-                    menuitem = menuitem[arg]
-                except KeyError:
-                    menuitem.add(arg)
-                    menuitem = menuitem[arg]
-
-            menuitem.add(slider_menu_item)
-
-        # delay registering the button until we have a current instance to be able to traverse the menu
-        buttons = clicked.__dict__.setdefault('*buttons', [])
-        buttons.append(register_click)
-
-        return f
-    return decorator
+    pass
 
 
 
@@ -250,34 +160,7 @@ def text_field(*args, **options):
     :param args: a series of strings representing the path to a :class:`rumps.TextFieldMenuItem` in the main menu of the
                  application.
     """
-    def decorator(f):
-
-        def register_text_field(self):
-
-            # self not defined yet but will be later in 'run' method
-            menuitem = self._menu
-            if menuitem is None:
-                raise ValueError('no menu created')
-
-            # create here in case of error so we don't create the path
-            text_field_menu_item = TextFieldMenuItem(**options)
-            text_field_menu_item.set_callback(f)
-
-            for arg in args:
-                try:
-                    menuitem = menuitem[arg]
-                except KeyError:
-                    menuitem.add(arg)
-                    menuitem = menuitem[arg]
-
-            menuitem.add(text_field_menu_item)
-
-        # delay registering the text field until we have a current instance to be able to traverse the menu
-        buttons = clicked.__dict__.setdefault('*buttons', [])
-        buttons.append(register_text_field)
-
-        return f
-    return decorator
+    pass
 
 #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -316,12 +199,11 @@ class Menu(ListDict):
         """Adds the object to the menu as a :class:`rumps.MenuItem` using the :attr:`rumps.MenuItem.title` as the
         key. `menuitem` will be converted to a `MenuItem` object if not one already.
         """
-        self.__setitem__(self._choose_key, menuitem)
+        pass
 
     def clear(self):
         """Remove all `MenuItem` objects from within the menu of this `MenuItem`."""
-        self._menu.removeAllItems()
-        super(Menu, self).clear()
+        pass
 
     def copy(self):
         raise NotImplementedError
@@ -332,14 +214,7 @@ class Menu(ListDict):
 
     def _set_subview_dimensions(self, menu, ele):
             # Ensure the item view spans the full width of the menu
-            menu_width = max(menu._menu.size().width, 200)
-            view = ele._menuitem.view()
-            view_height = view.frame().size.height
-            view.setFrameSize_((menu_width, view_height))
-
-            # Give the subview (e.g. slider) 5% padding on each side
-            subview = view.subviews()[0]
-            subview.setFrame_(AppKit.NSMakeRect((menu_width - menu_width * 0.9) / 2, (view_height - view_height * 0.9) / 2, menu_width * 0.9, view_height * 0.9))
+            pass
 
     def update(self, iterable, **kwargs):
         """Update with objects from `iterable` after each is converted to a :class:`rumps.MenuItem`, ignoring
@@ -360,36 +235,7 @@ class Menu(ListDict):
             - if the element is a mapping, each key-value pair will act as an iterable having a length of 2
 
         """
-        def parse_menu(iterable, menu, depth):
-            if isinstance(iterable, MenuItem):
-                menu.add(iterable)
-                return
-
-            for n, ele in enumerate(iteritems(iterable) if isinstance(iterable, collections_abc.Mapping) else iterable):
-
-                # for mappings we recurse but don't drop down a level in the menu
-                if not isinstance(ele, MenuItem) and isinstance(ele, collections_abc.Mapping):
-                    parse_menu(ele, menu, depth)
-
-                # any iterables other than strings and MenuItems
-                elif not isinstance(ele, (string_types, MenuItem)) and isinstance(ele, collections_abc.Iterable):
-                    try:
-                        menuitem, submenu = ele
-                    except TypeError:
-                        raise ValueError('menu iterable element #{0} at depth {1} has length {2}; must be a single '
-                                         'menu item or a pair consisting of a menu item and its '
-                                         'submenu'.format(n, depth, len(tuple(ele))))
-                    menuitem = MenuItem(menuitem)
-                    menu.add(menuitem)
-                    parse_menu(submenu, menuitem, depth+1)
-
-                # menu item / could be visual separator where ele is None or separator
-                else:
-                    menu.add(ele)
-                    if isinstance(ele, SliderMenuItem):
-                        self._set_subview_dimensions(menu, ele)
-        parse_menu(iterable, self, 0)
-        parse_menu(kwargs, self, 0)
+        pass
 
     # ListDict insertion methods
     #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -400,9 +246,7 @@ class Menu(ListDict):
         :param existing_key: a string key for an existing `MenuItem` value.
         :param menuitem: an object to be added. It will be converted to a `MenuItem` if not one already.
         """
-        key, menuitem = self._process_new_menuitem(self._choose_key, menuitem)
-        self._insert_helper(existing_key, key, menuitem, 1)
-        super(Menu, self).insert_after(existing_key, (key, menuitem))
+        pass
 
     def insert_before(self, existing_key, menuitem):
         """Insert a :class:`rumps.MenuItem` in the menu before the `existing_key`.
@@ -410,43 +254,16 @@ class Menu(ListDict):
         :param existing_key: a string key for an existing `MenuItem` value.
         :param menuitem: an object to be added. It will be converted to a `MenuItem` if not one already.
         """
-        key, menuitem = self._process_new_menuitem(self._choose_key, menuitem)
-        self._insert_helper(existing_key, key, menuitem, 0)
-        super(Menu, self).insert_before(existing_key, (key, menuitem))
+        pass
 
     def _insert_helper(self, existing_key, key, menuitem, pos):
-        if existing_key == key:  # this would mess stuff up...
-            raise ValueError('same key provided for location and insertion')
-        existing_menuitem = self[existing_key]
-        index = self._menu.indexOfItem_(existing_menuitem._menuitem)
-        self._menu.insertItem_atIndex_(menuitem._menuitem, index + pos)
-        if isinstance(menuitem, SliderMenuItem):
-            self._set_subview_dimensions(self, menuitem)
+        pass
 
     # Processing MenuItems
     #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
     def _process_new_menuitem(self, key, value):
-        if value is None or value is separator:
-            value = SeparatorMenuItem()
-
-        if not hasattr(value, '_menuitem'):
-            value = MenuItem(value)
-
-        if key is self._choose_key:
-            if hasattr(value, 'title'):
-                key = value.title
-            else:
-                cls = type(value)
-                count = self._counts[cls] = self._counts.get(cls, 0) + 1
-                key = '%s_%d' % (cls.__name__, count)
-
-        if hasattr(value, 'title') and key != value.title:
-            _log('WARNING: key {0} is not the same as the title of the corresponding MenuItem {1}; while this '
-                 'would occur if the title is dynamically altered, having different names at the time of menu '
-                 'creation may not be desired '.format(repr(key), repr(value.title)))
-
-        return key, value
+        pass
 
 
 class MenuItem(Menu):
@@ -518,12 +335,11 @@ class MenuItem(Menu):
         """The text displayed in a menu for this menu item. If not a string, will use the string representation of the
         object.
         """
-        return self._menuitem.title()
+        pass
 
     @title.setter
     def title(self, new_title):
-        new_title = text_type(new_title)
-        self._menuitem.setTitle_(new_title)
+        pass
 
     @property
     def icon(self):
@@ -535,23 +351,22 @@ class MenuItem(Menu):
            image rather than exposing a `PyObjC` class.
 
         """
-        return self._icon
+        pass
 
     @icon.setter
     def icon(self, icon_path):
-        self.set_icon(icon_path, template=self._template)
+        pass
 
     @property
     def template(self):
         """Template mode for an icon. If set to ``None``, the current icon (if any) is displayed as a color icon.
         If set to ``True``, template mode is enabled and the icon will be displayed correctly in dark menu bar mode.
         """
-        return self._template
+        pass
 
     @template.setter
     def template(self, template_mode):
-        self._template = template_mode
-        self.set_icon(self.icon, template=template_mode)
+        pass
 
     def set_icon(self, icon_path, dimensions=None, template=None):
         """Sets the icon displayed next to the text for this menu item. If set to ``None``, the current image (if any)
@@ -565,9 +380,7 @@ class MenuItem(Menu):
         :param dimensions: a sequence of numbers whose length is two.
         :param template: a boolean who defines the template mode for the icon.
         """
-        new_icon = _nsimage_from_file(icon_path, dimensions, template) if icon_path is not None else None
-        self._icon = icon_path
-        self._menuitem.setImage_(new_icon)
+        pass
 
     @property
     def state(self):
@@ -585,11 +398,11 @@ class MenuItem(Menu):
            =====  ======
 
         """
-        return self._menuitem.state()
+        pass
 
     @state.setter
     def state(self, new_state):
-        self._menuitem.setState_(new_state)
+        pass
 
     @property
     def hidden(self):
@@ -598,11 +411,11 @@ class MenuItem(Menu):
         .. versionadded:: 0.4.0
 
         """
-        return self._menuitem.isHidden()
+        pass
 
     @hidden.setter
     def hidden(self, value):
-        self._menuitem.setHidden_(value)
+        pass
 
     def hide(self):
         """Hide the menu item.
@@ -610,7 +423,7 @@ class MenuItem(Menu):
         .. versionadded:: 0.4.0
 
         """
-        self.hidden = True
+        pass
 
     def show(self):
         """Show the menu item.
@@ -618,7 +431,7 @@ class MenuItem(Menu):
         .. versionadded:: 0.4.0
 
         """
-        self.hidden = False
+        pass
 
     def set_callback(self, callback, key=None):
         """Set the function serving as callback for when a click event occurs on this menu item. When `callback` is
@@ -633,11 +446,7 @@ class MenuItem(Menu):
         :param callback: the function to be called when the user clicks on this menu item.
         :param key: the key shortcut to click this menu item.
         """
-        _internal.require_string_or_none(key)
-        if key is not None:
-            self._menuitem.setKeyEquivalent_(key)
-        NSApp._ns_to_py_and_callback[self._menuitem] = self, callback
-        self._menuitem.setAction_('callback:' if callback is not None else None)
+        pass
 
     @property
     def callback(self):
@@ -646,7 +455,7 @@ class MenuItem(Menu):
         .. versionadded:: 0.2.0
 
         """
-        return NSApp._ns_to_py_and_callback[self._menuitem][1]
+        pass
 
     @property
     def key(self):
@@ -655,7 +464,7 @@ class MenuItem(Menu):
         .. versionadded:: 0.2.0
 
         """
-        return self._menuitem.keyEquivalent()
+        pass
 
 
 class SliderMenuItem(object):
@@ -696,21 +505,20 @@ class SliderMenuItem(object):
 
         :param callback: the function to be called when the user drags the marker on the slider.
         """
-        NSApp._ns_to_py_and_callback[self._slider] = self, callback
-        self._slider.setAction_('callback:' if callback is not None else None)
+        pass
 
     @property
     def callback(self):
-        return NSApp._ns_to_py_and_callback[self._slider][1]
+        pass
 
     @property
     def value(self):
         """The current position of the slider."""
-        return self._slider.doubleValue()
+        pass
 
     @value.setter
     def value(self, new_value):
-        self._slider.setDoubleValue_(new_value)
+        pass
 
 
 class TextFieldMenuItem(object):
@@ -764,30 +572,29 @@ class TextFieldMenuItem(object):
 
         :param callback: the function to be called when the user edits the text field.
         """
-        NSApp._ns_to_py_and_callback[self._textfield] = self, callback
-        self._textfield.setAction_('callback:' if callback is not None else None)
+        pass
 
     @property
     def callback(self):
-        return NSApp._ns_to_py_and_callback[self._textfield][1]
+        pass
 
     @property
     def value(self):
         """The current text value of the text field."""
-        return self._textfield.stringValue()
+        pass
 
     @value.setter
     def value(self, new_value):
-        self._textfield.setStringValue_(new_value)
+        pass
 
     @property
     def placeholder(self):
         """The placeholder text shown when the field is empty."""
-        return self._textfield.placeholderString()
+        pass
 
     @placeholder.setter
     def placeholder(self, new_placeholder):
-        self._textfield.setPlaceholderString_(new_placeholder)
+        pass
 
 
 class SeparatorMenuItem(object):
@@ -821,57 +628,37 @@ class Timer(object):
     @property
     def interval(self):
         """The time in seconds to wait before calling the :attr:`callback` function."""
-        return self._interval  # self._nstimer.timeInterval() when active but could be inactive
+        pass
 
     @interval.setter
     def interval(self, new_interval):
-        if self._status:
-            if abs(self._nsdate.timeIntervalSinceNow()) >= self._nstimer.timeInterval():
-                self.stop()
-                self._interval = new_interval
-                self.start()
-        else:
-            self._interval = new_interval
+        pass
 
     @property
     def callback(self):
         """The current function specified as the callback."""
-        return getattr(self, '*callback')
+        pass
 
     def is_alive(self):
         """Whether the timer thread loop is currently running."""
-        return self._status
+        pass
 
     def start(self):
         """Start the timer thread loop."""
-        if not self._status:
-            self._nsdate = NSDate.date()
-            self._nstimer = NSTimer.alloc().initWithFireDate_interval_target_selector_userInfo_repeats_(
-                self._nsdate, self._interval, self, 'callback:', None, True)
-            NSRunLoop.currentRunLoop().addTimer_forMode_(self._nstimer, NSDefaultRunLoopMode)
-            _TIMERS[self] = None
-            self._status = True
+        pass
 
     def stop(self):
         """Stop the timer thread loop."""
-        if self._status:
-            self._nstimer.invalidate()
-            del self._nstimer
-            del self._nsdate
-            self._status = False
+        pass
 
     def set_callback(self, callback):
         """Set the function that should be called every :attr:`interval` seconds. It will be passed this
         :class:`rumps.Timer` object as its only parameter.
         """
-        setattr(self, '*callback', callback)
+        pass
 
     def callback_(self, _):
-        _log(self)
-        try:
-            return _internal.call_as_function_or_method(getattr(self, '*callback'), self)
-        except Exception:
-            traceback.print_exc()
+        pass
 
 
 class Window(object):
@@ -930,24 +717,22 @@ class Window(object):
         """The text positioned at the top of the window in larger font. If not a string, will use the string
         representation of the object.
         """
-        return self._alert.messageText()
+        pass
 
     @title.setter
     def title(self, new_title):
-        new_title = text_type(new_title)
-        self._alert.setMessageText_(new_title)
+        pass
 
     @property
     def message(self):
         """The text positioned below the :attr:`title` in smaller font. If not a string, will use the string
         representation of the object.
         """
-        return self._alert.informativeText()
+        pass
 
     @message.setter
     def message(self, new_message):
-        new_message = text_type(new_message)
-        self._alert.setInformativeText_(new_message)
+        pass
 
     @property
     def default_text(self):
@@ -957,13 +742,11 @@ class Window(object):
 
         If not a string, will use the string representation of the object.
         """
-        return self._default_text
+        pass
 
     @default_text.setter
     def default_text(self, new_text):
-        new_text = text_type(new_text)
-        self._default_text = new_text
-        self._textfield.setStringValue_(new_text)
+        pass
 
     @property
     def icon(self):
@@ -975,13 +758,11 @@ class Window(object):
            icon.
 
         """
-        return self._icon
+        pass
 
     @icon.setter
     def icon(self, icon_path):
-        new_icon = _nsimage_from_file(icon_path) if icon_path is not None else None
-        self._icon = icon_path
-        self._alert.setIcon_(new_icon)
+        pass
 
     def add_button(self, name):
         """Create a new button.
@@ -991,8 +772,7 @@ class Window(object):
 
         :param name: the text for a new button. Must be a string.
         """
-        _internal.require_string(name)
-        self._alert.addButtonWithTitle_(name)
+        pass
 
     def add_buttons(self, iterable=None, *args):
         """Create multiple new buttons.
@@ -1001,15 +781,7 @@ class Window(object):
            Since each element is passed to :meth:`rumps.Window.add_button`, they must be strings.
 
         """
-        if iterable is None:
-            return
-        if isinstance(iterable, string_types):
-            self.add_button(iterable)
-        else:
-            for ele in iterable:
-                self.add_button(ele)
-        for arg in args:
-            self.add_button(arg)
+        pass
 
     def run(self):
         """Launch the window. :class:`rumps.Window` instances can be reused to retrieve user input as many times as
@@ -1017,16 +789,7 @@ class Window(object):
 
         :return: a :class:`rumps.rumps.Response` object that contains the text and the button clicked as an integer.
         """
-        _log(self)
-        if NSUserDefaults.standardUserDefaults().stringForKey_('AppleInterfaceStyle') == 'Dark':
-            self._alert.window().setAppearance_(AppKit.NSAppearance.appearanceNamed_('NSAppearanceNameVibrantDark'))
-        clicked = self._alert.runModal() % 999
-        if clicked > 2 and self._cancel:
-            clicked -= 1
-        self._textfield.validateEditing()
-        text = self._textfield.stringValue()
-        self.default_text = self._default_text  # reset default text
-        return Response(clicked, text)
+        pass
 
 
 class Response(object):
@@ -1059,12 +822,12 @@ class Response(object):
         Additional buttons added using methods :meth:`rumps.Window.add_button` and :meth:`rumps.Window.add_buttons`
         will return ``2``, ``3``, ... in the order they were added.
         """
-        return self._clicked
+        pass
 
     @property
     def text(self):
         """Return the text collected from the user."""
-        return self._text
+        pass
 
 
 class NSApp(NSObject):
@@ -1073,76 +836,38 @@ class NSApp(NSObject):
     _ns_to_py_and_callback = {}
 
     def userNotificationCenter_didActivateNotification_(self, notification_center, notification):
-        notifications._clicked(notification_center, notification)
+        pass
 
     def initializeStatusBar(self):
-        self.nsstatusitem = NSStatusBar.systemStatusBar().statusItemWithLength_(-1)  # variable dimensions
-        self.nsstatusitem.setHighlightMode_(True)
-
-        self.setStatusBarIcon()
-        self.setStatusBarTitle()
-
-        mainmenu = self._app['_menu']
-        quit_button = self._app['_quit_button']
-        if quit_button is not None:
-            quit_button.set_callback(quit_application)
-            mainmenu.add(quit_button)
-        else:
-            _log('WARNING: the default quit button is disabled. To exit the application gracefully, another button '
-                 'should have a callback of quit_application or call it indirectly.')
-        self.nsstatusitem.setMenu_(mainmenu._menu)  # mainmenu of our status bar spot (_menu attribute is NSMenu)
+        pass
 
     def showMenu(self):
-        self.nsstatusitem.button().performClick_(None)
+        pass
 
     def setStatusBarTitle(self):
-        self.nsstatusitem.setTitle_(self._app['_title'])
-        self.fallbackOnName()
+        pass
 
     def setStatusBarIcon(self):
-        self.nsstatusitem.setImage_(self._app['_icon_nsimage'])
-        self.fallbackOnName()
+        pass
 
     def fallbackOnName(self):
-        if not (self.nsstatusitem.title() or self.nsstatusitem.image()):
-            self.nsstatusitem.setTitle_(self._app['_name'])
+        pass
 
     def applicationDidFinishLaunching_(self, notification):
-        workspace          = NSWorkspace.sharedWorkspace()
-        notificationCenter = workspace.notificationCenter()
-        notificationCenter.addObserver_selector_name_object_(
-            self,
-            self.receiveSleepNotification_,
-            NSWorkspaceWillSleepNotification,
-            None
-        )
-        notificationCenter.addObserver_selector_name_object_(
-            self,
-            self.receiveWakeNotification_,
-            NSWorkspaceDidWakeNotification,
-            None
-        )
+        pass
 
     def receiveSleepNotification_(self, ns_notification):
-        _log('receiveSleepNotification')
-        events.on_sleep.emit()
+        pass
 
     def receiveWakeNotification_(self, ns_notification):
-        _log('receiveWakeNotification')
-        events.on_wake.emit()
+        pass
 
     def applicationWillTerminate_(self, ns_notification):
-        _log('applicationWillTerminate')
-        events.before_quit.emit()
+        pass
 
     @classmethod
     def callback_(cls, nsmenuitem):
-        self, callback = cls._ns_to_py_and_callback[nsmenuitem]
-        _log(self)
-        try:
-            return _internal.call_as_function_or_method(callback, self)
-        except Exception:
-            traceback.print_exc()
+        pass
 
 
 class App(object):
@@ -1192,7 +917,7 @@ class App(object):
         """The name of the application. Determines the application support folder name. Will also serve as the title
         text of the application if :attr:`title` is not set.
         """
-        return self._name
+        pass
 
     @property
     def title(self):
@@ -1204,16 +929,11 @@ class App(object):
            ``None``.
 
         """
-        return self._title
+        pass
 
     @title.setter
     def title(self, title):
-        _internal.require_string_or_none(title)
-        self._title = title
-        try:
-            self._nsapp.setStatusBarTitle()
-        except AttributeError:
-            pass
+        pass
 
     @property
     def icon(self):
@@ -1224,41 +944,33 @@ class App(object):
            If the icon is set to an image then changed to ``None``, it will correctly be removed.
 
         """
-        return self._icon
+        pass
 
     @icon.setter
     def icon(self, icon_path):
-        new_icon = _nsimage_from_file(icon_path, template=self._template) if icon_path is not None else None
-        self._icon = icon_path
-        self._icon_nsimage = new_icon
-        try:
-            self._nsapp.setStatusBarIcon()
-        except AttributeError:
-            pass
+        pass
 
     @property
     def template(self):
         """Template mode for an icon. If set to ``None``, the current icon (if any) is displayed as a color icon.
         If set to ``True``, template mode is enabled and the icon will be displayed correctly in dark menu bar mode.
         """
-        return self._template
+        pass
 
     @template.setter
     def template(self, template_mode):
-        self._template = template_mode
-        # resetting the icon to apply template setting
-        self.icon = self._icon
+        pass
 
     @property
     def menu(self):
         """Represents the main menu of the statusbar application. Setting `menu` works by calling
         :meth:`rumps.MenuItem.update`.
         """
-        return self._menu
+        pass
 
     @menu.setter
     def menu(self, iterable):
-        self._menu.update(iterable)
+        pass
 
     @property
     def quit_button(self):
@@ -1273,19 +985,16 @@ class App(object):
         .. versionadded:: 0.2.0
 
         """
-        return self._quit_button
+        pass
 
     @quit_button.setter
     def quit_button(self, quit_text):
-        if quit_text is None:
-            self._quit_button = None
-        else:
-            self._quit_button = MenuItem(quit_text)
+        pass
 
     # Show status item
     #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     def showMenu(self):
-        self._nsapp.showMenu()
+        pass
 
     # Open files in application support folder
     #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1309,7 +1018,7 @@ class App(object):
                 pass
 
         """
-        return open(os.path.join(self._application_support, args[0]), *args[1:])
+        pass
 
     # Run the application
     #- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1325,28 +1034,4 @@ class App(object):
                       :func:`rumps.debug_mode`.
 
         """
-        dont_change = object()
-        debug = options.get('debug', dont_change)
-        if debug is not dont_change:
-            debug_mode(debug)
-
-        nsapplication = NSApplication.sharedApplication()
-        nsapplication.activateIgnoringOtherApps_(True)  # NSAlerts in front
-        self._nsapp = NSApp.alloc().init()
-        self._nsapp._app = self.__dict__  # allow for dynamic modification based on this App instance
-        nsapplication.setDelegate_(self._nsapp)
-        notifications._init_nsapp(self._nsapp)
-
-        setattr(App, '*app_instance', self)  # class level ref to running instance (for passing self to App subclasses)
-        t = b = None
-        for t in getattr(timer, '*timers', []):
-            t.start()
-        for b in getattr(clicked, '*buttons', []):
-            b(self)  # we waited on registering clicks so we could pass self to access _menu attribute
-        del t, b
-
-        self._nsapp.initializeStatusBar()
-
-        AppHelper.installMachInterrupt()
-        events.before_start.emit()
-        AppHelper.runEventLoop()
+        pass
